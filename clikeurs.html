@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⭐ CLICKER GAME - Avec Authentification ⭐</title>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+        
+        .container {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* ===== AUTH SECTION ===== */
+        .auth-section {
+            text-align: center;
+        }
+        
+        .auth-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00d4ff;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            color: #ffff00;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-align: left;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background: #16213e;
+            color: #fff;
+            border: 2px solid #00d4ff;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .auth-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #fff;
+        }
+        
+        .btn-primary {
+            background: #00d4ff;
+            color: #000;
+        }
+        
+        .btn-primary:hover {
+            background: #00ffff;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #9d4edd;
+        }
+        
+        .btn-secondary:hover {
+            background: #c77dff;
+            transform: translateY(-2px);
+        }
+        
+        .toggle-text {
+            margin-top: 15px;
+            color: #aaa;
+            font-size: 12px;
+        }
+        
+        .toggle-text a {
+            color: #00d4ff;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        .toggle-text a:hover {
+            color: #00ffff;
+        }
+        
+        .error-message {
+            color: #ff6b6b;
+            font-size: 12px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        
+        .success-message {
+            color: #00ff00;
+            font-size: 12px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        
+        /* ===== GAME SECTION ===== */
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00d4ff;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .user-info {
+            background: #16213e;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+        
+        .user-info span {
+            color: #00ff00;
+            font-weight: bold;
+        }
+        
+        .admin-badge {
+            background: #ff6b6b;
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .stats-frame {
+            background: #16213e;
+            border: 2px solid #444;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .counter {
+            font-size: 18px;
+            font-weight: bold;
+            color: #00ff00;
+            text-align: center;
+            margin: 8px 0;
+        }
+        
+        .rebirth-info {
+            font-size: 12px;
+            color: #ffaa00;
+            text-align: center;
+            margin: 5px 0;
+        }
+        
+        .status {
+            font-size: 11px;
+            color: #ffff00;
+            text-align: center;
+            margin: 8px 0;
+            min-height: 20px;
+        }
+        
+        .status.active {
+            color: #00ff00;
+        }
+        
+        .click-button {
+            width: 100%;
+            padding: 40px;
+            font-size: 24px;
+            font-weight: bold;
+            background: #00d4ff;
+            color: #000;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+        
+        .click-button:hover {
+            background: #00ffff;
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.5);
+        }
+        
+        .click-button:active {
+            transform: scale(0.95);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px 15px;
+            font-size: 13px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #fff;
+        }
+        
+        .btn-shop {
+            background: #ff6b6b;
+        }
+        
+        .btn-shop:hover {
+            background: #ff8888;
+        }
+        
+        .btn-rebirth {
+            background: #9d4edd;
+        }
+        
+        .btn-rebirth:hover {
+            background: #c77dff;
+        }
+        
+        .btn-reset {
+            background: #e63946;
+        }
+        
+        .btn-reset:hover {
+            background: #f1466f;
+        }
+        
+        .btn-admin {
+            background: #ffc300;
+            color: #000;
+        }
+        
+        .btn-admin:hover {
+            background: #ffed4e;
+        }
+        
+        .btn-logout {
+            background: #a23b72;
+            padding: 8px 12px !important;
+            font-size: 12px !important;
+            flex: 0 !important;
+            min-width: 100px;
+        }
+        
+        .btn-logout:hover {
+            background: #c94a8f;
+        }
+        
+        .btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* ===== MODALS ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            overflow: auto;
+        }
+        
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: #1a1a2e;
+            padding: 20px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9);
+        }
+        
+        .close {
+            color: #00d4ff;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .close:hover {
+            color: #00ffff;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #00d4ff;
+            text-align: center;
+            margin: 15px 0;
+            clear: both;
+        }
+        
+        /* ===== SHOP MODAL ===== */
+        .shop-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #00d4ff;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .available-clicks {
+            font-size: 13px;
+            font-weight: bold;
+            color: #00ff00;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .separator {
+            border-top: 2px solid #444;
+            margin: 15px 0;
+        }
+        
+        .upgrade-frame {
+            background: #16213e;
+            border: 2px solid #444;
+            border-radius: 10px;
+            padding: 12px;
+            margin: 12px 0;
+        }
+        
+        .upgrade-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #00d4ff;
+            margin-bottom: 5px;
+        }
+        
+        .upgrade-desc {
+            font-size: 11px;
+            color: #aaa;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        
+        .upgrade-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .upgrade-status {
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .upgrade-status.owned {
+            color: #00ff00;
+        }
+        
+        .upgrade-status.notowned {
+            color: #ff6b6b;
+        }
+        
+        .upgrade-btn {
+            padding: 6px 12px;
+            font-size: 10px;
+            font-weight: bold;
+            background: #ff6b6b;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upgrade-btn:hover:not(:disabled) {
+            background: #ff8888;
+        }
+        
+        .upgrade-btn:disabled {
+            background: #4a4a6a;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        /* ===== ADMIN PANEL ===== */
+        .admin-panel {
+            background: #16213e;
+            border: 2px solid #ffc300;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .admin-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #ffc300;
+            margin-bottom: 10px;
+        }
+        
+        .users-list {
+            background: #1a1a2e;
+            border-radius: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+        
+        .user-item {
+            background: #16213e;
+            padding: 10px;
+            margin: 8px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+        
+        .user-item-name {
+            color: #00d4ff;
+            font-weight: bold;
+        }
+        
+        .user-item-clicks {
+            color: #00ff00;
+        }
+        
+        .user-item-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .user-item-btn {
+            padding: 4px 8px;
+            font-size: 10px;
+            font-weight: bold;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-edit {
+            background: #9d4edd;
+            color: #fff;
+        }
+        
+        .btn-edit:hover {
+            background: #c77dff;
+        }
+        
+        .btn-delete {
+            background: #e63946;
+            color: #fff;
+        }
+        
+        .btn-delete:hover {
+            background: #f1466f;
+        }
+        
+        .modal-content::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        .modal-content::-webkit-scrollbar-track {
+            background: #16213e;
+        }
+        
+        .modal-content::-webkit-scrollbar-thumb {
+            background: #00d4ff;
+            border-radius: 5px;
+        }
+        
+        .modal-content::-webkit-scrollbar-thumb:hover {
+            background: #00ffff;
+        }
+    </style>
+</head>
+<body>
+    <!-- AUTH SECTION -->
+    <div id="authContainer" class="container">
+        <div class="auth-section">
+            <div class="auth-title">⭐ CLICKER GAME ⭐</div>
+            
+            <!-- Login Form -->
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>Nom d'utilisateur</label>
+                    <input type="text" id="loginUsername" placeholder="Entrez votre nom d'utilisateur">
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="loginPassword" placeholder="Entrez votre mot de passe">
+                </div>
+                <div id="loginError" class="error-message"></div>
+                <div class="auth-buttons">
+                    <button class="auth-btn btn-primary" onclick="auth.login()">SE CONNECTER</button>
+                    <button class="auth-btn btn-secondary" onclick="auth.toggleForm()">CRÉER COMPTE</button>
+                </div>
+            </div>
+            
+            <!-- Register Form -->
+            <div id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label>Nom d'utilisateur</label>
+                    <input type="text" id="registerUsername" placeholder="Choisissez un nom d'utilisateur">
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="registerPassword" placeholder="Choisissez un mot de passe">
+                </div>
+                <div class="form-group">
+                    <label>Confirmez le mot de passe</label>
+                    <input type="password" id="registerPasswordConfirm" placeholder="Confirmez votre mot de passe">
+                </div>
+                <div id="registerError" class="error-message"></div>
+                <div id="registerSuccess" class="success-message"></div>
+                <div class="auth-buttons">
+                    <button class="auth-btn btn-primary" onclick="auth.register()">S'INSCRIRE</button>
+                    <button class="auth-btn btn-secondary" onclick="auth.toggleForm()">RETOUR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- GAME SECTION -->
+    <div id="gameContainer" class="container hidden">
+        <div class="title">⭐ CLICKER GAME ⭐</div>
+        
+        <div class="user-info">
+            <div>👤 <span id="currentUser"></span> <span id="adminBadge" class="admin-badge hidden">ADMIN</span></div>
+            <button class="btn btn-logout" onclick="auth.logout()">Déconnexion</button>
+        </div>
+        
+        <div class="stats-frame">
+            <div class="counter">💰 Clicks: <span id="clicks">0</span></div>
+            <div class="rebirth-info">🔄 Rebirths: <span id="rebirths">0</span> (+<span id="rebirthBonus">0</span>% bonus)</div>
+        </div>
+        
+        <div class="status" id="status">No upgrades purchased</div>
+        
+        <button class="click-button" onclick="game.click()">CLICK ME!</button>
+        
+        <div class="button-group">
+            <button class="btn btn-shop" onclick="game.openShop()">🛒 SHOP</button>
+            <button class="btn btn-rebirth" onclick="game.rebirth()">🔄 REBIRTH</button>
+            <button class="btn btn-reset" onclick="game.reset()">↻ Reset</button>
+            <button id="adminBtn" class="btn btn-admin hidden" onclick="game.openAdmin()">👑 ADMIN</button>
+        </div>
+    </div>
+    
+    <!-- SHOP MODAL -->
+    <div id="shopModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="game.closeShop()">&times;</span>
+            <div class="shop-title">🛒 SHOP</div>
+            <div class="available-clicks">Available Clicks: <span id="availableClicks">0</span></div>
+            <div class="separator"></div>
+            <div id="upgradesContainer"></div>
+        </div>
+    </div>
+    
+    <!-- ADMIN MODAL -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="game.closeAdmin()">&times;</span>
+            <div class="modal-title">👑 PANNEAU ADMIN</div>
+            
+            <div class="admin-panel">
+                <div class="admin-title">📊 Gestion des Utilisateurs</div>
+                <div class="users-list" id="usersList"></div>
+                <div class="separator"></div>
+                <button class="btn btn-reset" onclick="admin.deleteAllData()">⚠️ Supprimer toutes les données</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ===== FIREBASE INITIALIZATION =====
+        const firebaseConfig = {
+            apiKey: "AIzaSyDuwSzEriMJLWUJCgTjkAv1wyPmZiXw",
+            authDomain: "clickergame-84f6b.firebaseapp.com",
+            projectId: "clickergame-84f6b",
+            storageBucket: "clickergame-84f6b.firebasestorage.app",
+            messagingSenderId: "775312870527",
+            appId: "1:775312870527:web:9e32c4b8e668a805a2034a",
+            databaseURL: "https://clickergame-84f6b-default-rtdb.firebaseio.com"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const dbRef = database.ref('users');
+        
+        // ===== AUTHENTICATION SYSTEM =====
+        const auth = {
+            currentUser: null,
+            users: {},
+            adminPassword: "admin123",
+            
+            async init() {
+                await this.loadUsers();
+                this.checkSession();
+            },
+            
+            async loadUsers() {
+                try {
+                    const snapshot = await dbRef.once('value');
+                    this.users = snapshot.val() || {};
+                } catch (error) {
+                    console.error('Erreur de chargement:', error);
+                    alert('⚠️ Erreur de connexion à la base de données');
+                }
+            },
+            
+            async saveUsers() {
+                try {
+                    await dbRef.set(this.users);
+                } catch (error) {
+                    console.error('Erreur de sauvegarde:', error);
+                    alert('⚠️ Erreur lors de la sauvegarde');
+                }
+            },
+            
+            async saveUser(username) {
+                try {
+                    await database.ref('users/' + username).set(this.users[username]);
+                } catch (error) {
+                    console.error('Erreur:', error);
+                }
+            },
+            
+            checkSession() {
+                const sessionUser = localStorage.getItem('clicker_session');
+                if (sessionUser) {
+                    this.currentUser = sessionUser;
+                    this.loadGameUI();
+                }
+            },
+            
+            toggleForm() {
+                document.getElementById('loginForm').classList.toggle('hidden');
+                document.getElementById('registerForm').classList.toggle('hidden');
+                this.clearErrors();
+            },
+            
+            async register() {
+                const username = document.getElementById('registerUsername').value.trim();
+                const password = document.getElementById('registerPassword').value;
+                const confirmPassword = document.getElementById('registerPasswordConfirm').value;
+                const errorDiv = document.getElementById('registerError');
+                const successDiv = document.getElementById('registerSuccess');
+                
+                errorDiv.textContent = '';
+                successDiv.textContent = '';
+                
+                if (!username || !password) {
+                    errorDiv.textContent = '⚠️ Veuillez remplir tous les champs';
+                    return;
+                }
+                
+                if (username.length < 3) {
+                    errorDiv.textContent = '⚠️ Le nom d\'utilisateur doit avoir au moins 3 caractères';
+                    return;
+                }
+                
+                if (password.length < 4) {
+                    errorDiv.textContent = '⚠️ Le mot de passe doit avoir au moins 4 caractères';
+                    return;
+                }
+                
+                if (password !== confirmPassword) {
+                    errorDiv.textContent = '⚠️ Les mots de passe ne correspondent pas';
+                    return;
+                }
+                
+                if (this.users[username]) {
+                    errorDiv.textContent = '⚠️ Ce nom d\'utilisateur existe déjà';
+                    return;
+                }
+                
+                this.users[username] = {
+                    password: password,
+                    isAdmin: false,
+                    gameData: this.getDefaultGameData()
+                };
+                
+                await this.saveUser(username);
+                successDiv.textContent = '✅ Compte créé avec succès! Veuillez vous connecter.';
+                
+                setTimeout(() => this.toggleForm(), 1500);
+                document.getElementById('registerUsername').value = '';
+                document.getElementById('registerPassword').value = '';
+                document.getElementById('registerPasswordConfirm').value = '';
+            },
+            
+            async login() {
+                const username = document.getElementById('loginUsername').value.trim();
+                const password = document.getElementById('loginPassword').value;
+                const errorDiv = document.getElementById('loginError');
+                
+                errorDiv.textContent = '';
+                
+                if (!username || !password) {
+                    errorDiv.textContent = '⚠️ Veuillez remplir tous les champs';
+                    return;
+                }
+                
+                if (!this.users[username]) {
+                    errorDiv.textContent = '⚠️ Nom d\'utilisateur ou mot de passe incorrect';
+                    return;
+                }
+                
+                if (this.users[username].password !== password) {
+                    errorDiv.textContent = '⚠️ Nom d\'utilisateur ou mot de passe incorrect';
+                    return;
+                }
+                
+                this.currentUser = username;
+                localStorage.setItem('clicker_session', username);
+                this.loadGameUI();
+            },
+            
+            async logout() {
+                if (this.currentUser) {
+                    await game.saveGame();
+                }
+                this.currentUser = null;
+                localStorage.removeItem('clicker_session');
+                document.getElementById('gameContainer').classList.add('hidden');
+                document.getElementById('authContainer').classList.remove('hidden');
+                document.getElementById('loginUsername').value = '';
+                document.getElementById('loginPassword').value = '';
+            },
+            
+            loadGameUI() {
+                document.getElementById('authContainer').classList.add('hidden');
+                document.getElementById('gameContainer').classList.remove('hidden');
+                document.getElementById('currentUser').textContent = this.currentUser;
+                
+                if (this.users[this.currentUser].isAdmin) {
+                    document.getElementById('adminBtn').classList.remove('hidden');
+                    document.getElementById('adminBadge').classList.remove('hidden');
+                }
+                
+                game.loadGame();
+                game.updateDisplay();
+            },
+            
+            getDefaultGameData() {
+                return {
+                    clicks: 0,
+                    autoClickerEnabled: false,
+                    multiplier: 1,
+                    autoClickSpeed: 500,
+                    clickPower: 1,
+                    passiveIncome: 0,
+                    rebirths: 0,
+                    rebirthBonus: 1.0
+                };
+            },
+            
+            clearErrors() {
+                document.getElementById('loginError').textContent = '';
+                document.getElementById('registerError').textContent = '';
+                document.getElementById('registerSuccess').textContent = '';
+            }
+        };
+        
+        // ===== GAME SYSTEM =====
+        const game = {
+            clicks: 0,
+            autoClickerEnabled: false,
+            multiplier: 1,
+            autoClickSpeed: 500,
+            clickPower: 1,
+            passiveIncome: 0,
+            rebirths: 0,
+            rebirthBonus: 1.0,
+            
+            upgrades: [
+                { type: "auto", title: "⚙️ Auto Clicker", desc: "Automatically clicks every 0.5s", cost: 50 },
+                { type: "multiplier", title: "✖️ 2x Multiplier", desc: "Double your clicks per tap", cost: 100 },
+                { type: "triple", title: "✖️✖️ 3x Multiplier", desc: "Triple your clicks per tap", cost: 300 },
+                { type: "power", title: "⚡ Click Power Boost", desc: "Add +2 to every click", cost: 75 },
+                { type: "passive", title: "💎 Passive Income", desc: "Earn 5 clicks per second", cost: 200 },
+                { type: "faster", title: "⚡ Faster Auto Clicker", desc: "Auto clicks every 0.2s (was 0.5s)", cost: 150 }
+            ],
+            
+            autoClickLoopId: null,
+            
+            init() {
+                this.autoClickLoop();
+            },
+            
+            loadGame() {
+                const userData = auth.users[auth.currentUser];
+                this.clicks = userData.gameData.clicks;
+                this.autoClickerEnabled = userData.gameData.autoClickerEnabled;
+                this.multiplier = userData.gameData.multiplier;
+                this.autoClickSpeed = userData.gameData.autoClickSpeed;
+                this.clickPower = userData.gameData.clickPower;
+                this.passiveIncome = userData.gameData.passiveIncome;
+                this.rebirths = userData.gameData.rebirths;
+                this.rebirthBonus = userData.gameData.rebirthBonus;
+            },
+            
+            async saveGame() {
+                const userData = auth.users[auth.currentUser];
+                userData.gameData = {
+                    clicks: this.clicks,
+                    autoClickerEnabled: this.autoClickerEnabled,
+                    multiplier: this.multiplier,
+                    autoClickSpeed: this.autoClickSpeed,
+                    clickPower: this.clickPower,
+                    passiveIncome: this.passiveIncome,
+                    rebirths: this.rebirths,
+                    rebirthBonus: this.rebirthBonus
+                };
+                await auth.saveUser(auth.currentUser);
+            },
+            
+            click() {
+                const totalClick = (this.multiplier + this.clickPower) * this.rebirthBonus;
+                this.clicks += Math.floor(totalClick);
+                this.saveGame();
+                this.updateDisplay();
+            },
+            
+            autoClickLoop() {
+                if (auth.currentUser) {
+                    if (this.autoClickerEnabled) {
+                        this.click();
+                    }
+                    if (this.passiveIncome > 0) {
+                        this.clicks += Math.floor(this.passiveIncome * this.rebirthBonus * 0.5);
+                        this.saveGame();
+                        this.updateDisplay();
+                    }
+                }
+                setTimeout(() => this.autoClickLoop(), this.autoClickSpeed);
+            },
+            
+            updateDisplay() {
+                document.getElementById("clicks").textContent = this.clicks;
+                document.getElementById("rebirths").textContent = this.rebirths;
+                document.getElementById("rebirthBonus").textContent = Math.floor((this.rebirthBonus - 1) * 100);
+                document.getElementById("availableClicks").textContent = this.clicks;
+                this.updateStatus();
+            },
+            
+            updateStatus() {
+                const statusParts = [];
+                if (this.autoClickerEnabled) statusParts.push("⚙️ Auto Clicker");
+                if (this.multiplier > 1) statusParts.push(`✖️ ${this.multiplier}x Multiplier`);
+                if (this.clickPower > 1) statusParts.push(`⚡ +${this.clickPower} Power`);
+                if (this.passiveIncome > 0) statusParts.push(`💎 ${this.passiveIncome} Passive`);
+                
+                const statusEl = document.getElementById("status");
+                if (statusParts.length > 0) {
+                    statusEl.textContent = statusParts.join(" | ");
+                    statusEl.classList.add("active");
+                } else {
+                    statusEl.textContent = "No upgrades purchased";
+                    statusEl.classList.remove("active");
+                }
+            },
+            
+            isUpgradeOwned(type) {
+                if (type === "auto") return this.autoClickerEnabled;
+                if (type === "multiplier") return this.multiplier > 1;
+                if (type === "triple") return this.multiplier > 2;
+                if (type === "power") return this.clickPower > 1;
+                if (type === "passive") return this.passiveIncome > 0;
+                if (type === "faster") return this.autoClickSpeed < 300;
+                return false;
+            },
+            
+            openShop() {
+                document.getElementById("shopModal").classList.add("active");
+                this.renderUpgrades();
+            },
+            
+            closeShop() {
+                document.getElementById("shopModal").classList.remove("active");
+            },
+            
+            renderUpgrades() {
+                const container = document.getElementById("upgradesContainer");
+                container.innerHTML = "";
+                
+                this.upgrades.forEach(upgrade => {
+                    const owned = this.isUpgradeOwned(upgrade.type);
+                    
+                    const upgradeHTML = `
+                        <div class="upgrade-frame">
+                            <div class="upgrade-title">${upgrade.title}</div>
+                            <div class="upgrade-desc">${upgrade.desc}</div>
+                            <div class="upgrade-bottom">
+                                <div class="upgrade-status ${owned ? 'owned' : 'notowned'}">
+                                    ${owned ? '✓ OWNED' : `Cost: ${upgrade.cost}`}
+                                </div>
+                                <button class="upgrade-btn" 
+                                    onclick="game.buyUpgrade('${upgrade.type}')" 
+                                    ${owned ? 'disabled' : ''}>
+                                    ${owned ? '✓' : 'BUY'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += upgradeHTML;
+                });
+            },
+            
+            async buyUpgrade(type) {
+                if (type === "auto" && this.clicks >= 50 && !this.autoClickerEnabled) {
+                    this.clicks -= 50;
+                    this.autoClickerEnabled = true;
+                } else if (type === "multiplier" && this.clicks >= 100 && this.multiplier === 1) {
+                    this.clicks -= 100;
+                    this.multiplier = 2;
+                } else if (type === "triple" && this.clicks >= 300 && this.multiplier === 2) {
+                    this.clicks -= 300;
+                    this.multiplier = 3;
+                } else if (type === "power" && this.clicks >= 75 && this.clickPower === 1) {
+                    this.clicks -= 75;
+                    this.clickPower = 3;
+                } else if (type === "passive" && this.clicks >= 200 && this.passiveIncome === 0) {
+                    this.clicks -= 200;
+                    this.passiveIncome = 5;
+                } else if (type === "faster" && this.clicks >= 150 && this.autoClickSpeed === 500) {
+                    this.clicks -= 150;
+                    this.autoClickSpeed = 200;
+                }
+                
+                await this.saveGame();
+                this.updateDisplay();
+                this.renderUpgrades();
+            },
+            
+            async rebirth() {
+                if (this.clicks < 1000) {
+                    alert("You need 1000 clicks to rebirth! Rebirths give permanent bonuses.");
+                    return;
+                }
+                
+                this.rebirths++;
+                this.rebirthBonus = 1.0 + (this.rebirths * 0.10);
+                
+                this.clicks = 0;
+                this.autoClickerEnabled = false;
+                this.multiplier = 1;
+                this.clickPower = 1;
+                this.passiveIncome = 0;
+                
+                alert(`Congratulations! Rebirth #${this.rebirths}\nBonus: ${Math.floor((this.rebirthBonus - 1) * 100)}% to all rewards!`);
+                
+                await this.saveGame();
+                this.updateDisplay();
+                this.closeShop();
+            },
+            
+            async reset() {
+                if (confirm('Êtes-vous sûr de vouloir réinitialiser votre partie?')) {
+                    this.clicks = 0;
+                    this.autoClickerEnabled = false;
+                    this.multiplier = 1;
+                    this.clickPower = 1;
+                    this.passiveIncome = 0;
+                    await this.saveGame();
+                    this.updateDisplay();
+                    this.closeShop();
+                }
+            },
+            
+            openAdmin() {
+                const password = prompt("Entrez le code d'accès admin:");
+                if (password === auth.adminPassword) {
+                    admin.loadUsers();
+                    document.getElementById("adminModal").classList.add("active");
+                } else {
+                    alert("❌ Code d'accès incorrect");
+                }
+            },
+            
+            closeAdmin() {
+                document.getElementById("adminModal").classList.remove("active");
+            }
+        };
+        
+        // ===== ADMIN SYSTEM =====
+        const admin = {
+            loadUsers() {
+                const container = document.getElementById('usersList');
+                container.innerHTML = '';
+                
+                Object.keys(auth.users).forEach(username => {
+                    const user = auth.users[username];
+                    const userHTML = `
+                        <div class="user-item">
+                            <div>
+                                <div class="user-item-name">${username}${user.isAdmin ? ' 👑' : ''}</div>
+                                <div class="user-item-clicks">Clicks: ${user.gameData.clicks} | Rebirths: ${user.gameData.rebirths}</div>
+                            </div>
+                            <div class="user-item-actions">
+                                <button class="user-item-btn btn-edit" onclick="admin.editUser('${username}')">Éditer</button>
+                                <button class="user-item-btn btn-delete" onclick="admin.deleteUser('${username}')">Supprimer</button>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += userHTML;
+                });
+            },
+            
+            async editUser(username) {
+                const user = auth.users[username];
+                const newClicks = prompt(`Clicks actuels: ${user.gameData.clicks}\n\nNouvelle valeur:`, user.gameData.clicks);
+                if (newClicks !== null && !isNaN(newClicks)) {
+                    user.gameData.clicks = parseInt(newClicks);
+                    await auth.saveUser(username);
+                    this.loadUsers();
+                    if (username === auth.currentUser) {
+                        game.loadGame();
+                        game.updateDisplay();
+                    }
+                    alert('✅ Utilisateur modifié avec succès');
+                }
+            },
+            
+            async deleteUser(username) {
+                if (username === "admin") {
+                    alert("❌ Vous ne pouvez pas supprimer le compte admin");
+                    return;
+                }
+                
+                if (confirm(`Êtes-vous sûr de vouloir supprimer le compte "${username}" et toutes ses données?`)) {
+                    delete auth.users[username];
+                    await auth.saveUsers();
+                    this.loadUsers();
+                    alert('✅ Utilisateur supprimé avec succès');
+                }
+            },
+            
+            async deleteAllData() {
+                if (confirm('⚠️ ATTENTION: Ceci supprimera TOUTES les données de tous les utilisateurs. Cette action est irréversible!\n\nÊtes-vous sûr?')) {
+                    if (confirm('Confirmez-vous? Cette action ne peut pas être annulée!')) {
+                        await dbRef.remove();
+                        auth.users = {};
+                        auth.currentUser = null;
+                        localStorage.removeItem('clicker_session');
+                        location.reload();
+                    }
+                }
+            }
+        };
+        
+        // ===== STARTUP =====
+        window.onload = async () => {
+            await auth.init();
+            game.init();
+            
+            // Initialize admin account
+            if (!auth.users['admin']) {
+                auth.users['admin'] = {
+                    password: auth.adminPassword,
+                    isAdmin: true,
+                    gameData: auth.getDefaultGameData()
+                };
+                await auth.saveUser('admin');
+            }
+            
+            // Make sure admin is admin
+            if (auth.users['admin']) {
+                auth.users['admin'].isAdmin = true;
+                await auth.saveUser('admin');
+            }
+        };
+        
+        // Save on unload
+        window.onbeforeunload = () => {
+            if (auth.currentUser) {
+                game.saveGame();
+            }
+        };
+    </script>
+</body>
+</html>
